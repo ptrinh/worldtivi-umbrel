@@ -66,6 +66,7 @@ GET /ping                             x-wt-key: <API key>   →  {"ok":true}
 
 - `server/`: the server (Go, standard library only). `go test ./...` runs its tests.
 - `web/`: the World Tivi web app, prebuilt and minified. Its source is not part of this repository.
+- `assets/`: the icon and screenshots for app stores.
 - `Dockerfile`, `.github/workflows/image.yml`: the image, built and tested by GitHub Actions and published to
   `ghcr.io/ptrinh/worldtivi-umbrel` when a `v*` tag is pushed.
 
