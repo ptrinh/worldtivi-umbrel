@@ -1,0 +1,14 @@
+World Tivi web app
+Copyright (c) 2026 Phil Trinh. All rights reserved.
+
+The files in this folder are the World Tivi web app in built form. You may use
+them, and redistribute them unmodified, free of charge, as part of this
+repository and of the container images built from it. No other rights are
+granted: in particular you may not modify them, sell them, or present them
+under another name.
+
+They include open-source libraries under their own licences: hls.js
+(Apache-2.0), mpegts.js (Apache-2.0), pako (MIT and Zlib) and qrcode-generator
+(MIT). Those licences are listed in the app under Settings > System > About.
+
+THE FILES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
