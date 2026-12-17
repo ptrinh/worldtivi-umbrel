@@ -276,9 +276,15 @@ func base(h http.Header, allow string) {
 }
 
 func fail(w http.ResponseWriter, allow string, status int, msg string) {
+	failKind(w, allow, status, "1", msg)
+}
+
+// failKind: x-wt-error says the proxy itself refused or failed (not the upstream's own answer). Its value is "1", or
+// why the upstream could not be reached ("dns", "timeout"): a browser can't tell those apart, so the app shows it.
+func failKind(w http.ResponseWriter, allow string, status int, kind, msg string) {
 	base(w.Header(), allow)
 	w.Header().Set("content-type", "application/json; charset=utf-8")
-	w.Header().Set("x-wt-error", "1")
+	w.Header().Set("x-wt-error", kind)
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
@@ -496,15 +502,18 @@ func proxy(w http.ResponseWriter, req *http.Request, allow string, client *http.
 		}
 		r, err := client.Do(up)
 		if err != nil {
-			msg := "upstream unreachable"
+			kind, msg := "1", "upstream unreachable"
 			var ne net.Error
+			var de *net.DNSError
 			if errors.Is(err, errBlocked) {
 				fail(w, allow, 400, notAllowed)
 				return
+			} else if errors.As(err, &de) && de.IsNotFound {
+				kind, msg = "dns", "host not found"
 			} else if errors.As(err, &ne) && ne.Timeout() {
-				msg = "upstream timed out"
+				kind, msg = "timeout", "upstream timed out"
 			}
-			fail(w, allow, 502, msg)
+			failKind(w, allow, 502, kind, msg)
 			return
 		}
 		if loc := r.Header.Get("location"); r.StatusCode >= 300 && r.StatusCode < 400 && loc != "" {
